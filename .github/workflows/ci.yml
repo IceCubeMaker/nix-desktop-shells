@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  eval:
+    name: flake evaluates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v30
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Flake metadata (fetches the shell inputs)
+        run: nix flake show --all-systems
+      - name: Formatter builds
+        run: nix build .#formatter.x86_64-linux -L
